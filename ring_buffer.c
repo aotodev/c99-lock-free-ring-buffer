@@ -48,6 +48,11 @@ bool ring_buffer_pop(ring_buffer_t* rb, void** item) {
     // read data
     *item = rb->data[current_head];
 
+    // compiler barrier. ensure we finish reading the data before
+    // update the head. this barrier ensure the compiler does not
+    // reorder the ops.
+    __asm__ __volatile__("" : : : "memory");
+
     rb->head = (current_head + 1) & BUFFER_MASK;
 
     return true;
