@@ -1,58 +1,43 @@
-#include <stdbool.h>
+#include "ring_buffer.h"
 
-#define BUFFER_SIZE 1024
+#define COMPILER_BARRIER() __asm__ __volatile__("" : : : "memory")
+#define WRITE_BARRIER()    __asm__ __volatile__("sfence" : : : "memory")
+#define READ_BARRIER()     __ams__ __volatile__("lfence" : : : "memory")
 
-typede struct {
-    void* buffer[BUFFER_SIZE];
-    volatile unsigned int head;
-    volatile unsigned int tail;
-} ring_buffer_t;
+#define BUFFER_MASK (RING_BUFFER_SIZE - 1)
 
-static bool ring_buffer_push(ring_buffer_t* rb, void* data) {
+void ring_buffer_init(spsc_ring_buffer_t* rb) {
+    rb->head = 0;
+    rb->tail = 0;
+}
+
+bool ring_buffer_push(spsc_ring_buffer_t* rb, void* item) {
     unsigned int current_tail = rb->tail;
-    unsigned int next_tail = (current_tail + 1) % BUFFER_SIZE;
+    unsigned int next_tail = (current_tail + 1) % BUFFER_MASK;
 
     // check if the bufer if full
-    // just reading here, the volatile keyword stops
-    // the comipiler from caching it
     if (next_tail == rb->head) {
-        return false; // buffer ull
+        return false;
     }
 
-    // write data to the buffer
-    rb->buffer[current_tail] = data;
-
-    // memory barrier. ensure the data is committed to memory
-    // before we update the tail pointer.
-    // this is important because if the cpu reordered these
-    // ops the consumer might see the new tail and read uninit mem.
-    __asm__ __volatile__("sfence" : : : "memory");
-
+    rb->buffer[current_tail] = item;
+    WRITE_BARRIER();
     rb->tail = next_tail;
 
     return true;
 }
 
-bool ring_buffer_pop(ring_buffer_t* rb, void** item) {
+bool ring_buffer_pop(spsc_ring_buffer_t* rb, void** item) {
     unsigned int current_head = rb->head;
 
     // check if empty
     if (current_head == rb->tail) {
-        return false; // buffer is empty
+        return false;
     }
 
-    // read barrier. ensure we we don't read the data array
-    // before we've successfully read the updated tail pointer.
-    __asm__ __volatile__("lfence" : : : "memory");
-
-    // read data
+    READ_BARRIER();
     *item = rb->data[current_head];
-
-    // compiler barrier. ensure we finish reading the data before
-    // update the head. this barrier ensure the compiler does not
-    // reorder the ops.
-    __asm__ __volatile__("" : : : "memory");
-
+    COMPILER_BARRIER();
     rb->head = (current_head + 1) & BUFFER_MASK;
 
     return true;
