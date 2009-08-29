@@ -13,9 +13,9 @@ void ring_buffer_init(spsc_ring_buffer_t* rb) {
 
 bool ring_buffer_push(spsc_ring_buffer_t* rb, void* item) {
     uint32_t current_tail = rb->tail;
-    uint32_t next_tail = (current_tail + 1) % BUFFER_MASK;
+    uint32_t next_tail = (current_tail + 1) & BUFFER_MASK;
 
-    // check if the bufer if full
+    // check if the bufer is full
     if (next_tail == rb->head) {
         return false;
     }

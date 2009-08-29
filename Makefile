@@ -1,6 +1,6 @@
 # toolchain & flags
 CC := gcc
-CFLAGS := -std=gnu99 -Wall -Wextra -o3 -pthread
+CFLAGS := -std=gnu99 -Wall -Wextra -O3 -pthread
 
 # -MMD -MP
 DEPFLAGS := -MMD -MP
@@ -23,7 +23,7 @@ $(TARGET): $(OBJS)
 # compile
 %.o: %.c
 	@echo "  CC      $@"
-	$(CC) $(CFLAG) $(DEPFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
 
 # cleanup
 .PHONY: clean
