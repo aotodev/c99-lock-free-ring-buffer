@@ -3,9 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
-#include <sys/time.h>
 
-#define TEST_ITERATIONS 10000 // 10k
+#define TEST_ITERATIONS 50000000 // 50 million
 
 spsc_ring_buffer_t g_rb;
 

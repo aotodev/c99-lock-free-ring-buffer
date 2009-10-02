@@ -14,8 +14,8 @@
 
 typedef struct {
     void* data[RING_BUFFER_SIZE];
-    volatile uint32_t head __attribute__((aligned(CACHE_LINE_SIZE)));
-    volatile uint32_t tail __attribute__((aligned(CACHE_LINE_SIZE)));
+    uint32_t head __attribute__((aligned(CACHE_LINE_SIZE)));
+    uint32_t tail __attribute__((aligned(CACHE_LINE_SIZE)));
 } spsc_ring_buffer_t;
 
 void ring_buffer_init(spsc_ring_buffer_t* rb);
